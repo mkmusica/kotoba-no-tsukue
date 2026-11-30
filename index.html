@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>ことばの机</title>
+  <style>
+    :root{color-scheme:light;--ink:#292824;--paper:#f5f1e8;--line:#d9d2c4;--accent:#db5b42;--lock:#e8b800}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Yu Mincho","Hiragino Mincho ProN",serif}
+    main{height:100vh;display:grid;grid-template-rows:auto 1fr auto;grid-template-columns:minmax(0,1fr);padding:22px;gap:16px}.top{display:flex;gap:10px;align-items:center}.title{font-size:18px;letter-spacing:.16em;white-space:nowrap}
+    .mode-switch{display:inline-flex;flex:none;margin-right:auto;padding:2px;border:1px solid var(--line);border-radius:999px;background:#fffaf1}.mode-switch button{border:0;padding:5px 12px;font-size:13px;background:transparent}.mode-switch button[aria-pressed="true"]{background:var(--ink);color:#fff;cursor:default}.mode-switch button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+    input,button,textarea{font:inherit;color:inherit}input{width:min(420px,52vw);border:0;border-bottom:1px solid var(--ink);background:transparent;padding:9px 4px;outline:none}input:focus{border-color:var(--accent)}
+    button{border:1px solid var(--line);border-radius:999px;background:#fffaf1;padding:8px 14px;cursor:pointer}button:hover{border-color:var(--ink)}button:disabled{opacity:.4;cursor:default}button.primary{background:var(--ink);color:white;border-color:var(--ink)}
+    .help-link{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:#fffaf1;color:inherit;text-decoration:none;font-family:sans-serif;font-size:17px;font-weight:bold}.help-link:hover{border-color:var(--ink)}.help-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    /* 罫線の間隔（44px）はスクリプトの ROW と一致させること */
+    #board{position:relative;overflow:hidden;min-height:300px;border:1px solid var(--line);background-color:#fffdf8;background-image:linear-gradient(#ebe5da 1px,transparent 1px);background-size:100% 44px;touch-action:none}
+    /* 縦書き: 罫線は縦。カードの右端を罫線に合わせ、列は右から左へ読む */
+    #board.vertical{background-image:linear-gradient(to right,#ebe5da 1px,transparent 1px);background-size:44px 100%}
+    #board.vertical .word{writing-mode:vertical-rl;width:34px;height:auto;padding:9px 6px}
+    .selection-box{position:absolute;z-index:10;border:1px solid var(--accent);background:#db5b4220;pointer-events:none}
+    /* カードの高さ（34px）はスクリプトの WORD_H と一致させること */
+    .word{position:absolute;height:34px;line-height:20px;padding:6px 9px;background:#fff;border:1px solid #d8d0c2;box-shadow:0 2px 7px #554b3a18;cursor:grab;user-select:none;white-space:nowrap;border-radius:2px}.word:active{cursor:grabbing;box-shadow:0 5px 14px #554b3a2b}.word:focus,.word.selected{outline:2px solid var(--accent);outline-offset:2px}.word.selected{background:#fff7ef}
+    .word.locked{border-color:var(--lock);box-shadow:0 0 0 2px var(--lock),0 2px 7px #554b3a18;background:#fffbe8}
+    .bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:14px}.hint{font-size:12px;color:#766f65;padding-bottom:9px}.actions{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-end;gap:10px}.tool-group{display:grid;gap:4px 6px;padding:5px 6px 6px;border-radius:10px}.tool-label{grid-column:1/-1;padding-left:5px;color:#6f6b63;font-family:sans-serif;font-size:9px;letter-spacing:.12em}.tool-group button{padding:6px 11px;background:#fff}.history-tools,.data-tools{grid-template-columns:auto auto}.history-tools{background:#e5ebee}.history-tools button{border-color:#b7c6cd;color:#425d69}.word-tools{grid-template-columns:auto auto auto;background:#eee5d9}.word-tools button{border-color:#d1bda7}.word-tools #delete{color:#9b493d}.word-tools #lock{border-color:#e0c36a;color:#7a5c00}.word-tools #lock[aria-pressed="true"]{background:#fff4c2}.layout-tools{background:#e2ebe2}.layout-tools button{border-color:#b8cbb8;color:#466248}.data-tools{background:#ebe6ef}.data-tools button{border-color:#c9bdd2;color:#655270}.final-actions{display:flex;gap:8px;padding-bottom:6px;margin-left:3px}
+    dialog{width:min(620px,90vw);border:1px solid var(--line);background:#fffdf8;padding:22px;box-shadow:0 18px 60px #29282430}dialog::backdrop{background:#29282466}dialog h2{font-size:16px;letter-spacing:.14em;margin:0 0 14px}textarea{width:100%;min-height:220px;resize:vertical;border:1px solid var(--line);background:white;padding:14px;line-height:1.9}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}#editDialog{width:min(420px,90vw)}#editInput{width:100%}
+    @media(max-width:650px){main{padding:12px}.top{flex-wrap:wrap}.title{order:-3;font-size:16px;letter-spacing:.1em}.mode-switch{order:-2}.mode-switch button{padding:5px 9px;font-size:12px}.help-link{order:-1;margin-left:auto}input{flex:1 0 calc(100% - 80px);width:auto}.hint{display:none}.bottom{display:block}.actions{justify-content:flex-start}.final-actions{margin-left:auto}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <div class="title">ことばの机</div>
+      <div class="mode-switch" role="group" aria-label="書字方向"><button id="horizontalMode" aria-pressed="true">横書きモード</button><button id="verticalMode" aria-pressed="false">縦書きモード</button></div>
+      <input id="input" aria-label="追加する言葉" placeholder="言葉を入力（空白で分割）" autofocus>
+      <button id="add" class="primary">置く</button>
+      <a class="help-link" href="help.html" target="_blank" rel="noopener noreferrer" aria-label="使い方（新しいタブで開きます）" title="使い方">？</a>
+    </div>
+    <div id="board" role="listbox" aria-label="言葉を並べる場所" aria-multiselectable="true"></div>
+    <div class="bottom">
+      <span class="hint">空いている場所をドラッグして範囲選択・選択した言葉をドラッグしてまとめて移動</span>
+      <div class="actions">
+        <div class="tool-group history-tools" role="group" aria-label="履歴"><span class="tool-label" aria-hidden="true">履歴</span><button id="undo" disabled>元に戻す</button><button id="redo" disabled>やり直す</button></div>
+        <div class="tool-group word-tools" role="group" aria-label="選択した言葉"><span id="selectionLabel" class="tool-label" aria-hidden="true">選択した言葉</span><button id="edit" disabled>編集</button><button id="lock" disabled aria-pressed="false">固定</button><button id="delete" disabled>削除</button></div>
+        <div class="tool-group layout-tools" role="group" aria-label="配置"><span class="tool-label" aria-hidden="true">配置</span><button id="scatter">散らし直す</button></div>
+        <div class="tool-group data-tools" role="group" aria-label="作品データ"><span class="tool-label" aria-hidden="true">作品データ</span><button id="exportJson">保存</button><button id="importJson">読込</button></div>
+        <div class="final-actions"><button id="clear">すべて消す</button><button id="finish" class="primary">詩にする</button></div>
+      </div>
+    </div>
+  </main>
+  <input id="jsonFile" type="file" accept="application/json,.json" hidden>
+  <dialog id="editDialog">
+    <h2>言葉を編集</h2>
+    <input id="editInput" aria-label="編集する言葉" maxlength="500">
+    <div class="dialog-actions"><button id="cancelEdit">キャンセル</button><button id="saveEdit" class="primary">保存</button></div>
+  </dialog>
+  <dialog id="dialog">
+    <h2>できあがった詩</h2>
+    <textarea id="poem" aria-label="完成した詩"></textarea>
+    <div class="dialog-actions"><button id="close">戻る</button><button id="copy" class="primary">コピー</button></div>
+  </dialog>
+  <script>
+    const board=document.querySelector('#board'),input=document.querySelector('#input'),undoButton=document.querySelector('#undo'),redoButton=document.querySelector('#redo'),editButton=document.querySelector('#edit'),lockButton=document.querySelector('#lock'),deleteButton=document.querySelector('#delete'),selectionLabel=document.querySelector('#selectionLabel'),horizontalButton=document.querySelector('#horizontalMode'),verticalButton=document.querySelector('#verticalMode');
+    // ROW: 罫線の間隔、WORD_H: カードの太さ（横書きでは高さ、縦書きでは幅。CSSと一致させる）。
+    // 横書きはカードの下端（y+WORD_H）、縦書きはカードの右端（x+WORD_H）を罫線（ROWの倍数）に合わせる。
+    const ROW=44,WORD_H=34,MAX_WORDS=2000,MAX_TEXT=500,MAX_POS=100000,MAX_FILE=5*1024*1024;
+    const rowY=k=>k*ROW-WORD_H;
+    function snapLine(v,limit){let k=Math.max(1,Math.round((v+WORD_H)/ROW));if(limit)k=Math.min(k,Math.max(1,Math.floor(limit/ROW)));return rowY(k)}
+    function validWord(w){return w&&typeof w.text==='string'&&w.text.trim()&&w.text.length<=MAX_TEXT&&typeof w.x==='number'&&typeof w.y==='number'&&Number.isFinite(w.x)&&Number.isFinite(w.y)&&w.x>=0&&w.y>=0&&w.x<=MAX_POS&&w.y<=MAX_POS}
+    const newId=i=>Date.now()+'-'+i+'-'+Math.random();
+    const toWord=(w,id,m)=>{const v=m==='vertical',word={id,text:w.text.trim(),x:v?snapLine(w.x):w.x,y:v?w.y:snapLine(w.y)};if(w.locked===true)word.locked=true;return word};
+    const validSize=h=>{h=h||'';const n=parseFloat(h);return /^\d+(\.\d+)?px$/.test(h)&&n<=MAX_POS?h:''};
+    let mode=localStorage.getItem('kotobaMode')==='vertical'?'vertical':'horizontal';
+    const isV=()=>mode==='vertical';
+    function loadWords(){try{const list=JSON.parse(localStorage.getItem('kotoba')||'[]');if(!Array.isArray(list))return[];return list.filter(validWord).slice(0,MAX_WORDS).map((w,i)=>toWord(w,typeof w.id==='string'&&w.id.length<=100?w.id:newId(i),mode))}catch{return[]}}
+    let words=loadWords(),undoStack=[],redoStack=[],selectedIds=new Set(),drag,marquee;
+    board.style.minHeight=validSize(localStorage.getItem('kotobaHeight'));board.style.minWidth=validSize(localStorage.getItem('kotobaWidth'));
+    const save=()=>{localStorage.setItem('kotoba',JSON.stringify(words));localStorage.setItem('kotobaHeight',board.style.minHeight);localStorage.setItem('kotobaWidth',board.style.minWidth);localStorage.setItem('kotobaMode',mode)};
+    const snapshot=()=>({words:words.map(w=>({...w})),minHeight:board.style.minHeight,minWidth:board.style.minWidth,mode,selectedIds:[...selectedIds]});
+    function applyMode(){board.classList.toggle('vertical',isV());board.setAttribute('aria-label',isV()?'言葉を並べる場所（縦書き）':'言葉を並べる場所');horizontalButton.setAttribute('aria-pressed',!isV());verticalButton.setAttribute('aria-pressed',isV())}
+    function pushHistory(stack,state){stack.push(state);if(stack.length>50)stack.shift()}
+    function remember(state=snapshot()){pushHistory(undoStack,state);redoStack.length=0}
+    function updateHistory(){undoButton.disabled=!undoStack.length;redoButton.disabled=!redoStack.length}
+    function updateSelection(){const ids=new Set(words.map(w=>w.id));selectedIds=new Set([...selectedIds].filter(id=>ids.has(id)));const chosen=words.filter(w=>selectedIds.has(w.id)),allLocked=chosen.length>0&&chosen.every(w=>w.locked);editButton.disabled=selectedIds.size!==1;deleteButton.disabled=!selectedIds.size;lockButton.disabled=!selectedIds.size;lockButton.textContent=allLocked?'固定解除':'固定';lockButton.setAttribute('aria-pressed',allLocked);selectionLabel.textContent=selectedIds.size?`選択した言葉（${selectedIds.size}）`:'選択した言葉';board.querySelectorAll('.word').forEach(e=>{const selected=selectedIds.has(e.dataset.id);e.classList.toggle('selected',selected);e.setAttribute('aria-selected',selected)})}
+    function selectWord(id,add=false){selectedIds=add?new Set([...selectedIds,id]):new Set([id]);updateSelection()}
+    function render(){applyMode();board.innerHTML='';updateHistory();words.forEach(w=>{const e=document.createElement('span');e.className='word'+(w.locked?' locked':'');e.tabIndex=0;e.setAttribute('role','option');e.textContent=w.text;if(w.locked)e.setAttribute('aria-label',w.text+'（固定）');e.title=w.locked?'固定中（散らし直しで動きません）':'';e.style.left=w.x+'px';e.style.top=w.y+'px';e.dataset.id=w.id;e.onpointerdown=start;e.ondblclick=()=>openEditor(w.id);e.onkeydown=x=>{if(x.key==='Enter')openEditor(w.id);if(x.key==='Delete'){if(!selectedIds.has(w.id))selectWord(w.id);removeSelected()}};board.append(e)});updateSelection()}
+    function add(){const parts=input.value.trim().split(/\s+/).filter(Boolean);if(!parts.length)return;if(parts.some(t=>t.length>MAX_TEXT)){alert(`言葉は1つ${MAX_TEXT}文字以内にしてください。`);return}if(words.length+parts.length>MAX_WORDS){alert(`置ける言葉は${MAX_WORDS}個までです。`);return}remember();const width=board.clientWidth||600,height=board.clientHeight||400,v=isV(),lines=Math.max(1,Math.floor((v?width:height)/ROW)),span=v?height:width;parts.forEach((text,i)=>{const length=Math.min(span-32,Math.max(48,[...text].length*18+20)),line=rowY(1+Math.floor(Math.random()*lines)),along=Math.round(16+Math.random()*Math.max(0,span-length-32));words.push({id:newId(i),text,x:v?line:along,y:v?along:line})});input.value='';save();render();input.focus()}
+    function start(e){if(e.button!==undefined&&e.button!==0)return;const id=e.currentTarget.dataset.id,add=e.ctrlKey||e.metaKey||e.shiftKey,wasSelected=selectedIds.has(id);if(!wasSelected)selectWord(id,add);else if(!add&&selectedIds.size>1)updateSelection();else if(!add)selectWord(id);const selectedWords=words.filter(w=>selectedIds.has(w.id)),elements=new Map([...board.querySelectorAll('.word')].map(el=>[el.dataset.id,el]));e.currentTarget.setPointerCapture(e.pointerId);drag={e:e.currentTarget,startClientX:e.clientX,startClientY:e.clientY,dx:0,dy:0,toggleOnTap:add&&wasSelected,before:snapshot(),items:selectedWords.map(w=>{const el=elements.get(w.id);return{w,el,startX:w.x,startY:w.y,width:el.offsetWidth,height:el.offsetHeight}})};drag.e.onpointermove=move;drag.e.onpointerup=end;drag.e.onpointercancel=end}
+    // 行に沿う方向は自由、行をまたぐ方向（横書きは縦、縦書きは横）は罫線1本（ROW）単位で動かし、グループの相対配置を保ったままスナップする
+    const clampFree=(min,max,want)=>Math.max(min,Math.min(max,want));
+    function clampSnap(min,max,want){const lo=Math.ceil(min/ROW)*ROW,hi=Math.floor(max/ROW)*ROW;return lo<=hi?Math.max(lo,Math.min(hi,Math.round(want/ROW)*ROW)):clampFree(min,max,want)}
+    function move(e){const r={width:board.clientWidth,height:board.clientHeight},wantedX=e.clientX-drag.startClientX,wantedY=e.clientY-drag.startClientY,minX=Math.max(...drag.items.map(i=>-i.startX)),maxX=Math.min(...drag.items.map(i=>r.width-i.width-i.startX)),minY=Math.max(...drag.items.map(i=>-i.startY)),maxY=Math.min(...drag.items.map(i=>r.height-i.height-i.startY));drag.dx=(isV()?clampSnap:clampFree)(minX,maxX,wantedX);drag.dy=(isV()?clampFree:clampSnap)(minY,maxY,wantedY);drag.items.forEach(i=>{i.w.x=i.startX+drag.dx;i.w.y=i.startY+drag.dy;i.el.style.left=i.w.x+'px';i.el.style.top=i.w.y+'px'})}
+    function end(){const moved=Math.abs(drag.dx)>1||Math.abs(drag.dy)>1,id=drag.e.dataset.id;drag.e.onpointermove=null;drag.e.onpointerup=null;drag.e.onpointercancel=null;if(moved)remember(drag.before);else if(drag.toggleOnTap){selectedIds.delete(id);updateSelection()}save();drag=null;updateHistory()}
+    function startMarquee(e){if(e.target!==board||(e.button!==undefined&&e.button!==0))return;const r=board.getBoundingClientRect(),x=Math.max(0,Math.min(r.width,e.clientX-r.left)),y=Math.max(0,Math.min(r.height,e.clientY-r.top)),box=document.createElement('div');box.className='selection-box';box.hidden=true;board.append(box);board.setPointerCapture(e.pointerId);marquee={startX:x,startY:y,base:e.ctrlKey||e.metaKey||e.shiftKey?new Set(selectedIds):new Set(),box,moved:false};board.onpointermove=moveMarquee;board.onpointerup=endMarquee;board.onpointercancel=endMarquee}
+    function moveMarquee(e){const r=board.getBoundingClientRect(),x=Math.max(0,Math.min(r.width,e.clientX-r.left)),y=Math.max(0,Math.min(r.height,e.clientY-r.top)),left=Math.min(marquee.startX,x),top=Math.min(marquee.startY,y),right=Math.max(marquee.startX,x),bottom=Math.max(marquee.startY,y);if(!marquee.moved&&Math.hypot(x-marquee.startX,y-marquee.startY)<4)return;marquee.moved=true;marquee.box.hidden=false;marquee.box.style.left=left+'px';marquee.box.style.top=top+'px';marquee.box.style.width=right-left+'px';marquee.box.style.height=bottom-top+'px';const next=new Set(marquee.base);board.querySelectorAll('.word').forEach(el=>{const w=words.find(word=>word.id===el.dataset.id);if(w&&w.x<=right&&w.x+el.offsetWidth>=left&&w.y<=bottom&&w.y+el.offsetHeight>=top)next.add(w.id)});selectedIds=next;updateSelection()}
+    function endMarquee(){board.onpointermove=null;board.onpointerup=null;board.onpointercancel=null;if(!marquee.moved)selectedIds=new Set(marquee.base);marquee.box.remove();marquee=null;updateSelection()}
+    function toggleLock(){const targets=words.filter(w=>selectedIds.has(w.id));if(!targets.length)return;const lock=!targets.every(w=>w.locked);remember();targets.forEach(w=>{if(lock)w.locked=true;else delete w.locked});save();render()}
+    // 机の伸びを解除し、画面に見えている机の大きさを返す（散らし直し・書字方向の切り替えで使う）
+    function fitToScreen(){board.style.minHeight='';board.style.minWidth='';return{width:board.clientWidth||600,height:board.clientHeight||300}}
+    // 固定されていない言葉だけを、画面に見えている机の範囲内のランダムな位置へ並べ直す（机は伸ばさない）。
+    // 各罫線の空き区間から、重ならずに入る位置を均等な確率で選ぶ。どこにも入らないときだけ、最も空いている行に重ねて置く。
+    // 固定した言葉は動かさず障害物として避ける（見えている範囲の外にあれば、その分だけ机を残す）。
+    function scatter(){const movable=words.filter(w=>!w.locked);if(!movable.length)return;const v=isV(),before=snapshot(),GAP=10,sizes=new Map([...board.querySelectorAll('.word')].map(e=>[e.dataset.id,{w:e.offsetWidth,h:e.offsetHeight}])),sizeOf=w=>sizes.get(w.id)||(v?{w:WORD_H,h:80}:{w:80,h:WORD_H}),fixed=words.filter(w=>w.locked).map(w=>({x:w.x,y:w.y,...sizeOf(w)}));
+      const {width,height}=fitToScreen(),needW=Math.max(0,...fixed.map(f=>f.x+f.w)),needH=Math.max(0,...fixed.map(f=>f.y+f.h));if(needW>width)board.style.minWidth=Math.min(MAX_POS,needW)+'px';if(needH>height)board.style.minHeight=Math.min(MAX_POS,needH)+'px';
+      const span=v?height:width,lines=Math.max(1,Math.floor((v?width:height)/ROW)),occupied=Array.from({length:lines},()=>[]),lineOf=c=>Math.round((c+WORD_H)/ROW)-1,lengthOf=s=>v?s.h:s.w;
+      fixed.forEach(f=>{const k=lineOf(v?f.x:f.y);if(k>=0&&k<lines)occupied[k].push([v?f.y:f.x,(v?f.y:f.x)+lengthOf(f)])});
+      const order=[...movable].sort(()=>Math.random()-.5).sort((a,b)=>lengthOf(sizeOf(b))-lengthOf(sizeOf(a)));
+      for(const word of order){const length=lengthOf(sizeOf(word)),limit=Math.max(0,span-length),gaps=[];let total=0;
+        occupied.forEach((list,k)=>{list.sort((a,b)=>a[0]-b[0]);let from=0;[...list,[span+GAP,span+GAP]].forEach(([s,e])=>{const to=Math.min(limit,s-GAP-length),slack=to-from;if(slack>=0){gaps.push({k,from,slack});total+=slack+1}from=Math.max(from,e+GAP)})});
+        let k,along;if(gaps.length){let r=Math.random()*total;const g=gaps.find(g=>(r-=g.slack+1)<0)||gaps[gaps.length-1];k=g.k;along=Math.round(g.from+Math.random()*g.slack)}
+        else{const used=occupied.map(list=>list.reduce((sum,[s,e])=>sum+e-s,0));k=used.indexOf(Math.min(...used));along=Math.round(Math.random()*limit)}
+        occupied[k].push([along,along+length]);word.x=v?rowY(k+1):along;word.y=v?along:rowY(k+1)}
+      remember(before);save();render()}
+    // 詩の行ごとに言葉をまとめる。横書きは上の行から左→右、縦書きは右の列から上→下の順。
+    function groupLines(){const v=isV(),cross=w=>v?-w.x:w.y,along=w=>v?w.y:w.x,lines=[];[...words].sort((a,b)=>cross(a)-cross(b)||along(a)-along(b)).forEach(w=>{let line=lines.find(l=>Math.abs(l.c-cross(w))<22);if(!line){line={c:cross(w),items:[]};lines.push(line)}line.items.push(w)});return lines.sort((a,b)=>a.c-b.c).map(l=>l.items.sort((a,b)=>along(a)-along(b)))}
+    function makePoem(){return groupLines().map(line=>line.map(w=>w.text).join('　')).join('\n')}
+    // 横書き⇔縦書きの切り替え。詩の行の順番と行内の並びを保ったまま、画面に見えている机の範囲へ収まるよう配置を変換する。
+    // 行が長すぎるときは、行内の間隔を同じ比率で縮めて収める。詰めても収まらない場合と、行数が罫線の本数を超える場合だけ机を広げる。
+    function toggleMode(){const lines=groupLines(),v=!isV(),GAP=10;remember();mode=v?'vertical':'horizontal';applyMode();const {width,height}=fitToScreen(),n=lines.length,span=v?height:width;
+      if(v){const cols=Math.max(Math.floor(width/ROW),n);if(cols*ROW>width)board.style.minWidth=Math.min(MAX_POS,cols*ROW+10)+'px';lines.forEach((line,i)=>line.forEach(w=>{const along=w.x;w.x=rowY(cols-i);w.y=along}))}
+      else{lines.forEach((line,i)=>line.forEach(w=>{const along=w.y;w.y=rowY(i+1);w.x=along}));const need=n*ROW+10;if(need>height)board.style.minHeight=Math.min(MAX_POS,need)+'px'}
+      render();const elements=new Map([...board.querySelectorAll('.word')].map(e=>[e.dataset.id,e])),key=v?'y':'x';let end=0;
+      lines.forEach(line=>{const items=line.map(w=>{const e=elements.get(w.id);return{w,origin:w[key],length:v?e.offsetHeight:e.offsetWidth}}),last=items.length-1,
+          layout=s=>{let pos=0;return items.map(it=>{const p=Math.max(Math.round(it.origin*s),pos);pos=p+it.length+GAP;return p})},
+          fits=s=>{const ps=layout(s);return ps[last]+items[last].length<=span};
+        let scale=1;if(!fits(1)){let lo=0,hi=1;for(let i=0;i<24;i++){const mid=(lo+hi)/2;if(fits(mid))lo=mid;else hi=mid}scale=lo}
+        layout(scale).forEach((p,i)=>{items[i].w[key]=Math.min(MAX_POS,p);end=Math.max(end,p+items[i].length)})});
+      if(end>span){if(v)board.style.minHeight=Math.min(MAX_POS,end+GAP)+'px';else board.style.minWidth=Math.min(MAX_POS,end+GAP)+'px'}
+      save();render();if(v&&board.style.minWidth)scrollTo({left:document.documentElement.scrollWidth})}
+    const editDialog=document.querySelector('#editDialog'),editInput=document.querySelector('#editInput');
+    function openEditor(id=[...selectedIds][0]){const word=words.find(w=>w.id===id);if(!word)return;selectWord(id);editInput.value=word.text;editInput.setCustomValidity('');editDialog.showModal();editInput.focus();editInput.select()}
+    function saveEdit(){const word=words.find(w=>selectedIds.has(w.id)),text=editInput.value.trim();if(!text){editInput.setCustomValidity('言葉を入力してください');editInput.reportValidity();return}if(text.length>MAX_TEXT){editInput.setCustomValidity(`${MAX_TEXT}文字以内にしてください`);editInput.reportValidity();return}if(word&&text!==word.text){remember();word.text=text;save();render()}editDialog.close()}
+    function removeSelected(){if(!selectedIds.size)return;remember();words=words.filter(w=>!selectedIds.has(w.id));selectedIds.clear();save();render()}
+    function exportJson(){const data={format:'kotoba-no-tsukue',version:1,canvasHeight:board.clientHeight,...(board.style.minWidth?{canvasWidth:board.clientWidth}:{}),...(isV()?{writingMode:'vertical'}:{}),words:words.map(({text,x,y,locked})=>locked?{text,x,y,locked:true}:{text,x,y})},blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kotoba-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+    async function importJson(file){try{if(file.size>MAX_FILE)throw Error();const data=JSON.parse((await file.text()).replace(/^﻿/,''));if(!data||!Array.isArray(data.words)||data.words.length>MAX_WORDS)throw Error();const m=data.writingMode==='vertical'?'vertical':'horizontal',num=v=>typeof v==='number'&&Number.isFinite(v)&&v>0?Math.min(MAX_POS,v):0,loaded=data.words.map((w,i)=>{if(!validWord(w))throw Error();return toWord(w,newId(i),m)}),height=Math.min(MAX_POS,Math.max(300,num(data.canvasHeight),...loaded.map(w=>w.y+60))),width=Math.min(MAX_POS,Math.max(num(data.canvasWidth),...(m==='vertical'?loaded.map(w=>w.x+WORD_H+10):[0])));remember();words=loaded;mode=m;selectedIds.clear();board.style.minHeight=height+'px';board.style.minWidth=width>(board.parentElement.clientWidth||0)?width+'px':'';save();render()}catch{alert('この作品ファイルは読み込めません。')}}
+    document.querySelector('#add').onclick=add;input.onkeydown=e=>{if(e.key==='Enter')add()};
+    function restore(state){words=state.words;selectedIds=new Set(state.selectedIds||(state.selectedId?[state.selectedId]:[]));board.style.minHeight=state.minHeight;board.style.minWidth=state.minWidth||'';mode=state.mode==='vertical'?'vertical':'horizontal';save();render()}
+    undoButton.onclick=()=>{const state=undoStack.pop();if(state){pushHistory(redoStack,snapshot());restore(state)}};
+    redoButton.onclick=()=>{const state=redoStack.pop();if(state){pushHistory(undoStack,snapshot());restore(state)}};
+    editButton.onclick=()=>openEditor();deleteButton.onclick=removeSelected;lockButton.onclick=toggleLock;
+    document.querySelector('#cancelEdit').onclick=()=>editDialog.close();document.querySelector('#saveEdit').onclick=saveEdit;editInput.oninput=()=>editInput.setCustomValidity('');editInput.onkeydown=e=>{if(e.key==='Enter')saveEdit()};
+    board.onpointerdown=startMarquee;
+    document.querySelector('#scatter').onclick=scatter;horizontalButton.onclick=()=>{if(isV())toggleMode()};verticalButton.onclick=()=>{if(!isV())toggleMode()};
+    const jsonFile=document.querySelector('#jsonFile');document.querySelector('#exportJson').onclick=exportJson;document.querySelector('#importJson').onclick=()=>jsonFile.click();jsonFile.onchange=async()=>{if(jsonFile.files[0])await importJson(jsonFile.files[0]);jsonFile.value=''};
+    document.querySelector('#clear').onclick=()=>{if(words.length&&confirm('すべての言葉を消しますか？')){remember();words=[];selectedIds.clear();save();render()}};
+    const dialog=document.querySelector('#dialog'),poem=document.querySelector('#poem');
+    document.querySelector('#finish').onclick=()=>{poem.value=makePoem();dialog.showModal()};document.querySelector('#close').onclick=()=>dialog.close();
+    document.querySelector('#copy').onclick=async e=>{const button=e.currentTarget;try{await navigator.clipboard.writeText(poem.value)}catch{poem.select();document.execCommand('copy')}button.textContent='コピーしました';setTimeout(()=>button.textContent='コピー',1200)};
+    render();
+  </script>
+</body>
+</html>

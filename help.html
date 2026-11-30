@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>使い方 | ことばの机</title>
+  <style>
+    :root{color-scheme:light;--ink:#292824;--paper:#f5f1e8;--line:#d9d2c4;--accent:#db5b42;--lock:#e8b800}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:"Yu Mincho","Hiragino Mincho ProN",serif;line-height:1.9}
+    .wrap{max-width:760px;margin:0 auto;padding:32px 22px 64px}
+    header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+    h1{font-size:20px;letter-spacing:.16em;font-weight:normal;margin:0 auto 0 0}
+    .back{border:1px solid var(--line);border-radius:999px;background:#fffaf1;padding:7px 16px;color:inherit;text-decoration:none;font-size:14px}
+    .back:hover{border-color:var(--ink)}a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    .lead{background:#fffdf8;border:1px solid var(--line);padding:16px 20px;margin:0 0 28px}
+    nav{font-size:14px;margin-bottom:32px}nav ol{margin:0;padding-left:1.4em;columns:2;column-gap:28px}nav li{margin:0 0 4px;break-inside:avoid}nav a{color:inherit}
+    section{margin:0 0 34px}
+    h2{font-size:16px;letter-spacing:.12em;font-weight:normal;border-bottom:1px solid var(--line);padding-bottom:6px;margin:0 0 12px}
+    h2 .num{color:var(--accent);margin-right:.5em}
+    ul,ol{padding-left:1.4em}li{margin:4px 0}
+    .key{display:inline-block;min-width:1.8em;padding:0 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;background:#fff;font-family:sans-serif;font-size:12px;line-height:1.7;text-align:center}
+    .btn{display:inline-block;padding:0 9px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13px;line-height:1.7}
+    .sample{display:inline-block;padding:0 9px;background:#fff;border:1px solid #d8d0c2;border-radius:2px;line-height:1.8;font-size:14px}
+    .sample.selected{outline:2px solid var(--accent);outline-offset:2px;background:#fff7ef}
+    .sample.locked{border-color:var(--lock);box-shadow:0 0 0 2px var(--lock);background:#fffbe8}
+    .note{font-size:14px;color:#5f5950;background:#efe9dd;padding:10px 14px;border-radius:6px}
+    table{border-collapse:collapse;width:100%;font-size:14px;background:#fffdf8}th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}th{font-weight:normal;background:#efe9dd;white-space:nowrap}
+    @media(max-width:650px){.wrap{padding:20px 14px 48px}nav ol{columns:1}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>ことばの机 — 使い方</h1>
+      <a class="back" href="index.html">机に戻る</a>
+    </header>
+
+    <p class="lead">「ことばの机」は、言葉を書いたカードを机の上に並べ、組み合わせを試しながら詩をつくるための道具です。カードを罫線の上に並べ替え、気に入った並びができたら「詩にする」で文章にまとめます。</p>
+
+    <nav aria-label="目次">
+      <ol>
+        <li><a href="#add">言葉を置く</a></li>
+        <li><a href="#move">動かす（罫線へのスナップ）</a></li>
+        <li><a href="#select">選ぶ・まとめて動かす</a></li>
+        <li><a href="#edit">編集・削除</a></li>
+        <li><a href="#lock">固定する</a></li>
+        <li><a href="#scatter">散らし直す</a></li>
+        <li><a href="#vertical">横書きモード・縦書きモード</a></li>
+        <li><a href="#history">元に戻す・やり直す</a></li>
+        <li><a href="#poem">詩にする</a></li>
+        <li><a href="#data">保存と読込</a></li>
+        <li><a href="#keys">キーボード操作</a></li>
+        <li><a href="#privacy">データの保存場所</a></li>
+      </ol>
+    </nav>
+
+    <section id="add">
+      <h2><span class="num">1</span>言葉を置く</h2>
+      <ol>
+        <li>画面上部の入力欄に言葉を入力します。</li>
+        <li><span class="btn">置く</span> を押すか、<span class="key">Enter</span> キーを押します。</li>
+      </ol>
+      <p>空白（スペース）で区切ると、複数の言葉を一度に置けます。例：「夜 しずかに 灯る」と入力すると3枚のカードになります。カードは机の上のランダムな行に置かれます。</p>
+      <p class="note">1枚の言葉は500文字まで、机に置けるのは合計2000枚までです。</p>
+    </section>
+
+    <section id="move">
+      <h2><span class="num">2</span>動かす（罫線へのスナップ）</h2>
+      <p>カードをマウス・ペン・指でドラッグすると動かせます。横方向は自由に、縦方向は罫線1行ずつ動き、離すとカードの下端が罫線の上にぴったり乗ります。行がそろうので、そのまま詩の1行として扱えます。</p>
+      <p>カードは机の外へははみ出しません。</p>
+    </section>
+
+    <section id="select">
+      <h2><span class="num">3</span>選ぶ・まとめて動かす</h2>
+      <ul>
+        <li><strong>1枚を選ぶ</strong>：カードをクリック（タップ）します。選んだカードは <span class="sample selected">赤い枠</span> で表示されます。</li>
+        <li><strong>選択に追加・解除</strong>：<span class="key">Ctrl</span>（Macは <span class="key">⌘</span>）または <span class="key">Shift</span> を押しながらカードをクリックします。</li>
+        <li><strong>範囲で選ぶ</strong>：机の空いている場所からドラッグすると枠が出て、枠に触れたカードをまとめて選べます。スマートフォンでも指でなぞって選べます。</li>
+        <li><strong>まとめて動かす</strong>：選んだカードのどれかをドラッグすると、選択中のカードが並びを保ったまま一緒に動きます。</li>
+        <li><strong>選択を解除</strong>：机の空いている場所をクリック（タップ）します。</li>
+      </ul>
+    </section>
+
+    <section id="edit">
+      <h2><span class="num">4</span>編集・削除</h2>
+      <ul>
+        <li><strong>編集</strong>：カードを1枚だけ選んで <span class="btn">編集</span> を押すか、カードをダブルクリックします。</li>
+        <li><strong>削除</strong>：カードを選んで <span class="btn">削除</span> を押します。複数枚を選べば一度に削除できます。</li>
+      </ul>
+    </section>
+
+    <section id="lock">
+      <h2><span class="num">5</span>固定する</h2>
+      <p>気に入った位置のカードを選んで <span class="btn">固定</span> を押すと、<span class="sample locked">黄色い枠</span> で囲まれます。固定したカードは「散らし直す」を押しても動きません。</p>
+      <ul>
+        <li>1枚でも、範囲選択などでまとめて選んだ複数枚でも固定できます。</li>
+        <li>固定したカードだけを選ぶとボタンが <span class="btn">固定解除</span> に変わり、押すと固定が外れます。</li>
+        <li>固定中のカードも、手でドラッグすれば動かせます。</li>
+      </ul>
+    </section>
+
+    <section id="scatter">
+      <h2><span class="num">6</span>散らし直す</h2>
+      <p><span class="btn">散らし直す</span> を押すと、固定していないカードが机の上のランダムな位置に、重ならないよう並べ直されます。並べ直したカードも罫線にスナップします。思いがけない組み合わせを探したいときに使ってください。</p>
+      <p>散らし直したカードは、必ずいま画面に見えている机の範囲に収まります（机が広がっていた場合は、画面の大きさに戻ります）。カードが多くてすき間が足りないときは、カードどうしが重なることがあります。</p>
+    </section>
+
+    <section id="vertical">
+      <h2><span class="num">7</span>横書きモード・縦書きモード</h2>
+      <p>画面上部、タイトル「ことばの机」の右にある <span class="btn">横書きモード</span> <span class="btn">縦書きモード</span> で切り替えます。最初は横書きモードです。いま選ばれているほうが濃い色で表示されます。</p>
+      <p><span class="btn">縦書きモード</span> を押すと、罫線が縦になり、カードの文字も縦に並びます。<span class="btn">横書きモード</span> を押すと横書きに戻ります。</p>
+      <ul>
+        <li>切り替えると、いまの並びが詩の行の順番を保ったまま変換されます。横書きの1行目が縦書きのいちばん右の列になり、行の中の並びは上から下へ続きます。</li>
+        <li>変換後の並びは、いま画面に見えている机の範囲に収まるよう調整されます。列が長すぎるときは、言葉の順番を保ったまま間隔が縮まります。</li>
+        <li>縦書きでは、カードを左右に動かすと罫線1列ずつ動き、カードの右端が罫線にそろいます。上下には自由に動かせます。</li>
+        <li>「詩にする」では、右の列から順に1行ずつの文章になります。</li>
+        <li>詩の行数が画面の列数より多いときや、間隔を詰めても収まらないほど長い行があるときだけ、机が広がります。画面をスクロールして見てください。</li>
+        <li>切り替えも「元に戻す」で取り消せます。縦書きかどうかは、自動保存と <span class="btn">保存</span> したファイルにも記録されます。</li>
+      </ul>
+    </section>
+
+    <section id="history">
+      <h2><span class="num">8</span>元に戻す・やり直す</h2>
+      <p><span class="btn">元に戻す</span> で直前の操作を取り消し、<span class="btn">やり直す</span> で取り消した操作をもう一度実行します。追加・移動・編集・削除・固定・散らし直し・縦書きの切り替え・読込・すべて消す、が対象で、最大50回までさかのぼれます。</p>
+      <p class="note">操作の履歴はページを閉じたり再読み込みしたりすると消えます（カードの並びそのものは残ります）。</p>
+    </section>
+
+    <section id="poem">
+      <h2><span class="num">9</span>詩にする</h2>
+      <p><span class="btn">詩にする</span> を押すと、同じ行に並んだカードを左から順につなげて1行とし、上の行から順に並べた文章を表示します。縦書きのときは、同じ列のカードを上から順につなげ、右の列から順に並べます。表示された文章はその場で手直しでき、<span class="btn">コピー</span> でクリップボードへ写せます。</p>
+    </section>
+
+    <section id="data">
+      <h2><span class="num">10</span>保存と読込</h2>
+      <ul>
+        <li><span class="btn">保存</span>：いまの机の状態（言葉・位置・固定・縦書きかどうか）を JSON ファイルとしてパソコンやスマートフォンにダウンロードします。</li>
+        <li><span class="btn">読込</span>：保存したファイルを選ぶと、その状態を机に再現します（いまの机の内容は置き換わりますが、「元に戻す」で戻せます）。</li>
+        <li><span class="btn">すべて消す</span>：机の上のカードをすべて消します。確認のあと実行され、「元に戻す」で戻せます。</li>
+      </ul>
+    </section>
+
+    <section id="keys">
+      <h2><span class="num">11</span>キーボード操作</h2>
+      <table>
+        <tr><th><span class="key">Enter</span>（入力欄）</th><td>入力した言葉を置く</td></tr>
+        <tr><th><span class="key">Tab</span></th><td>カードやボタンへ順に移動する</td></tr>
+        <tr><th><span class="key">Enter</span>（カード）</th><td>そのカードを編集する</td></tr>
+        <tr><th><span class="key">Delete</span>（カード）</th><td>そのカード（または選択中のカード）を削除する</td></tr>
+      </table>
+    </section>
+
+    <section id="privacy">
+      <h2><span class="num">12</span>データの保存場所</h2>
+      <p>入力した言葉や並びは、<strong>お使いのブラウザーの中だけ</strong>に自動保存されます。サーバーへ送信されることはなく、ほかの人に見られることもありません。</p>
+      <ul>
+        <li>同じ端末・同じブラウザーで開けば、続きから作業できます。</li>
+        <li>ブラウザーの閲覧データ（サイトデータ）を消去したり、プライベートブラウズを閉じたりすると、机の内容も消えます。大切な作品は <span class="btn">保存</span> でファイルに書き出しておいてください。</li>
+        <li>別の端末へ移したいときも、<span class="btn">保存</span> したファイルを移して <span class="btn">読込</span> してください。</li>
+      </ul>
+    </section>
+
+    <p><a class="back" href="index.html">机に戻る</a></p>
+  </div>
+</body>
+</html>
